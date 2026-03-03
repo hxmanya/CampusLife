@@ -11,12 +11,13 @@ public class CampusLifeApp {
         courses.add(discrete);
         courses.add(english);
 
-        ArrayList<AssignmentTask> tasks = new ArrayList<>();
-        tasks.add(new AssignmentTask("Lab 2", oop, 3, 1));
-        tasks.add(new AssignmentTask("Project CampusLife", oop, 6, 4));
-        tasks.add(new AssignmentTask("Homework Set A", discrete, 4, 2));
-        tasks.add(new AssignmentTask("Quiz Prep", discrete, 2, 0));
-        tasks.add(new AssignmentTask("Essay Draft", english, 3, 5));
+        ArrayList<PlanItem> items = new ArrayList<>();
+        items.add(new AssignmentTask("Lab 2", oop, 3, 1));
+        items.add(new AssignmentTask("Project CampusLife 2.0", oop, 6, 4));
+        items.add(new AssignmentTask("Homework Set A", discrete, 4, 2));
+        items.add(new ExamPreparation("Quiz Prep", discrete, 2, 0, "Quiz"));
+        items.add(new AssignmentTask("Essay Draft", english, 3, 5));
+        items.add(new ClubEvent("English Speaking Club", english, 2, 1, "Speaking Club"));
 
         ArrayList<StudySession> sessions = new ArrayList<>();
         sessions.add(new StudySession(oop, 90));
@@ -30,19 +31,19 @@ public class CampusLifeApp {
             System.out.println(c);
         }
 
-        System.out.println("\n=== Assignments ===");
-        for (AssignmentTask t : tasks) {
-            if (t.isUrgent()) {
-                System.out.println(t + "  <-- URGENT");
+        System.out.println("\n=== Plan Items ===");
+        for (PlanItem item : items) {
+            if (item.isUrgent()) {
+                System.out.println(item + "  <-- URGENT");
             } else {
-                System.out.println(t);
+                System.out.println(item);
             }
         }
 
         int remainingHours = 0;
-        for (AssignmentTask t : tasks) {
-            if (!t.isCompleted()) {
-                remainingHours += t.getEstimatedHours();
+        for (PlanItem item : items) {
+            if (!item.isCompleted()) {
+                remainingHours += item.getEstimatedHours();
             }
         }
         System.out.println("\nRemaining estimated hours (incomplete): " + remainingHours);
@@ -58,16 +59,29 @@ public class CampusLifeApp {
             System.out.println(c.getName() + ": " + sum);
         }
 
-        System.out.println("\n=== Mark one assignment completed ===");
-        AssignmentTask updated = tasks.get(2); // Homework Set A
+        PlanItem mostUrgent = null;
+        for (PlanItem item : items) {
+            if (!item.isCompleted()) {
+                if (mostUrgent == null || item.getDaysUntilDue() < mostUrgent.getDaysUntilDue()) {
+                    mostUrgent = item;
+                }
+            }
+        }
+
+        if (mostUrgent != null) {
+            System.out.println("\nMost urgent activity: " + mostUrgent.getTitle());
+        }
+
+        System.out.println("\n=== Mark one item completed ===");
+        PlanItem updated = items.get(2); // Homework Set A
         updated.markCompleted();
 
-        System.out.println("Updated assignment: " + updated);
+        System.out.println("Updated item: " + updated);
 
         int newRemainingHours = 0;
-        for (AssignmentTask t : tasks) {
-            if (!t.isCompleted()) {
-                newRemainingHours += t.getEstimatedHours();
+        for (PlanItem item : items) {
+            if (!item.isCompleted()) {
+                newRemainingHours += item.getEstimatedHours();
             }
         }
         System.out.println("New remaining estimated hours: " + newRemainingHours);
